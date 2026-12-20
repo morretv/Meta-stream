@@ -1,0 +1,23 @@
+name: QuestCast Handy-Server an Release anhängen
+
+on:
+  push:
+    branches:
+      - freebuff/06a3866aef465ac9e5a8f97e
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  attach-phone-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Handy-Server-ZIP herunterladen und prüfen
+        run: |
+          curl -fL --retry 3 -o questcast-phone-server.zip "https://filebin.net/questcast-phone-1797795046/questcast-phone-server.zip"
+          echo "36ff5ba92eef3c5f7a82ba6776a52196654da494b021c0c8e43bbc1abfd5cecd  questcast-phone-server.zip" | sha256sum -c -
+      - name: An Release v1.0.0 anhängen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 questcast-phone-server.zip --repo "${{ github.repository }}" --clobber
